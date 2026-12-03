@@ -33,6 +33,8 @@ src/            Launcher card UI (frontend). Original card design that themes
 src-tauri/      Tauri/Rust shell - main binary, tray, window management
   config.rs       Launcher configuration
   serve.rs        The in-process static server behind `[serve] mode = "static"`
+  font_helper.rs  `[font_helper]`: installed fonts for an allow-listed page (§5c)
+  fonts.rs        ...the enumeration behind it. Both need `--features font-helper`
   lib.rs / main.rs
   launcher.toml   Default/dev launcher config
 launchers/      Per-app launcher configs and themes
@@ -109,6 +111,32 @@ is how "port already in use" used to look like Start doing nothing. The rules:
 The commands are tested against `tauri::test::mock_builder()` with a real config and a
 stand-in `sh` server (`tests::commands` in lib.rs), which is why every function taking an
 `AppHandle` is generic over `tauri::Runtime`. Keep it that way.
+
+## 5c. `[font_helper]`: one launcher tells a web page what fonts are installed
+
+Opt-in twice over: the `font-helper` cargo feature (off by default, so the
+other launchers do not compile `font-kit`) and a `[font_helper]` block in
+`launcher.toml` naming a loopback `port` and the exact `origins` allowed to
+read the reply. Only PowerPoint Font Manager's launcher has both; its
+PowerPoint add-in runs in a WKWebView that cannot see any font macOS did not
+ship with, so it asks this app instead.
+
+- `font_helper.rs` listens on `127.0.0.1:<port>` **from app start, not from
+  Start** — Start/Stop are about serving the site to the LAN, and this never
+  leaves loopback. A taken port is a log line, never a failure in the panel:
+  the Font Manager desktop app answers on the same port and either will do.
+- The reply is a **PNG whose pixels are JSON**. The asking page is https and
+  this is http; WebKit blocks fetch/XHR/WebSocket as mixed content but loads an
+  image, and a CORS-approved image can be read back through a canvas. Do not
+  "simplify" it to JSON — it stops working in exactly the webview it is for.
+- `Origin` must be on the list and `Host` must be `127.0.0.1:<port>` or
+  `localhost:<port>`, or the answer is 403. A font list is a strong browser
+  fingerprint; nothing else may read it.
+- `fonts.rs` and `font_helper.rs` are copies of the Font Manager desktop app's
+  `src-tauri/src/{fonts,helper}.rs` (enumeration half only). That repo's
+  AGENTS §8.5 is the protocol's home; change it there first.
+- `cargo test` and clippy run with **and** without the feature in CI. With it
+  off, `[font_helper]` in a config is logged and ignored.
 
 ## 6. Status
 

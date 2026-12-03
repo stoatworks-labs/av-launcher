@@ -88,3 +88,15 @@ a marker, under the mock runtime; plus SIGTERM/SIGKILL-fallback unit tests, all 
 signal is swapped back to SIGKILL) and by the real debug binary against a Python trap server,
 driven through System Events: Stop button, panel Quit, app-menu Quit (⌘Q's action) and tray Quit
 each left the marker and no orphaned child.
+
+**2026-12-03 — `[font_helper]`, so the Font Manager tray app can answer its PowerPoint add-in.**
+The add-in's task pane on a Mac is a WKWebView, and it reported Aptos and Segoe UI missing on a
+machine that has both: that webview only resolves the fonts macOS ships with. The fix is a
+desktop app the pane can ask, and the first version of that lived in pptx-font-manager's full
+Tauri app (`src-tauri/`), which has no release pipeline. The tray launcher is the one that is
+released, signed and left running, so the listener moved here: `font_helper.rs` + `fonts.rs`,
+behind the `font-helper` cargo feature and a `[font_helper]` block, both off everywhere else
+(AGENTS §5c). gen-launcher.mjs turns both on from `launcher.fontHelper` in fleet.json. The reply
+is a PNG because an https page cannot `fetch` http loopback in WebKit but can load an image.
+Verified in the real PowerPoint pane on macOS 26.4; the Windows (WebView2) path is unexercised —
+the add-in only asks on a Mac.

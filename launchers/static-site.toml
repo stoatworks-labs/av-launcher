@@ -37,3 +37,12 @@ dim = "#6b7280"
 accent = "#7cc4ff"
 "accent-soft" = "#17263a"
 good = "#37835c"
+
+# Optional, and off in every launcher but PowerPoint Font Manager's: answer an
+# allow-listed https page's "which fonts are installed?" on loopback, for as
+# long as the app runs. Needs a build with `--features font-helper`; without
+# it the block is read, logged and ignored. See src-tauri/src/font_helper.rs.
+#
+# [font_helper]
+# port = 47538
+# origins = ["https://pptx-font-manager-addin.stoatworks-labs.com"]

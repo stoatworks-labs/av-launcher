@@ -53,3 +53,14 @@ jobs:
       - name: test
         run: cargo test
         working-directory: src-tauri
+
+      # The `[font_helper]` code is compiled out by default, so the steps above
+      # never see it. font-kit's fontconfig and freetype headers arrive with
+      # the GTK ones installed above.
+      - name: clippy (font-helper)
+        run: cargo clippy --all-targets --features font-helper -- -D warnings
+        working-directory: src-tauri
+
+      - name: test (font-helper)
+        run: cargo test --features font-helper
+        working-directory: src-tauri
