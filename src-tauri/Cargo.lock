@@ -223,7 +223,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 name = "av-launcher"
 version = "0.3.2"
 dependencies = [
- "core-text",
+ "core-text 22.0.0",
  "diag",
  "font-kit",
  "if-addrs",
@@ -632,6 +632,17 @@ dependencies = [
  "core-graphics 0.23.2",
  "foreign-types",
  "libc",
+]
+
+[[package]]
+name = "core-text"
+version = "22.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "333dab512ce710ca2d08574c373d246dbeac8b22769e47da4c0e72730ce442b7"
+dependencies = [
+ "core-foundation 0.10.1",
+ "core-graphics 0.25.0",
+ "foreign-types",
 ]
 
 [[package]]
@@ -1144,7 +1155,7 @@ dependencies = [
  "byteorder",
  "core-foundation 0.9.4",
  "core-graphics 0.23.2",
- "core-text",
+ "core-text 20.1.0",
  "dirs 6.0.0",
  "dwrote",
  "float-ord",
