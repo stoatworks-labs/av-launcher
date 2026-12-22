@@ -12,7 +12,7 @@ gives any of them a small panel to pick a **network interface** and **port**, **
 the server, **Open** the web UI, and live in the **system tray** — without each app building
 that for itself.
 
-Tauri v2. Public repo. Released; v0.3.2 is the latest.
+Tauri v2. Public repo. Released; v0.4.0 is the latest.
 
 ## 2. The thing that makes this repo different: changes ripple
 

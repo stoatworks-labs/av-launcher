@@ -1,6 +1,6 @@
 # av-launcher — Developing
 
-Tauri v2. Public repo, released; v0.3.2 is the latest.
+Tauri v2. Public repo, released; v0.4.0 is the latest.
 
 ---
 

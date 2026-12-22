@@ -1,6 +1,6 @@
 # av-launcher
 
-Reusable Tauri v2 tray-launcher shell (per-app-themed card UI) that wraps the fleet's web apps. Each of srt-router / flock / RFutils ships this as its OWN desktop app (server embedded; RFutils embeds a Node runtime). Released; v0.3.2 is the latest.
+Reusable Tauri v2 tray-launcher shell (per-app-themed card UI) that wraps the fleet's web apps. Each of srt-router / flock / RFutils ships this as its OWN desktop app (server embedded; RFutils embeds a Node runtime). Released; v0.4.0 is the latest.
 
 ## Commands
 - Dev: `npm run tauri dev`
