@@ -37,6 +37,52 @@ pub struct LauncherConfig {
     /// is — args, env values, config-file values. `[[field]]` in TOML.
     #[serde(default)]
     pub field: Vec<FieldSpec>,
+    /// macOS permissions the app cannot work without, checked and asked for
+    /// when the launcher starts. `[[permission]]` in TOML.
+    #[serde(default)]
+    pub permission: Vec<PermissionSpec>,
+}
+
+/// `[[permission]]` — macOS puts a child's permissions on the app that spawned
+/// it, so the launcher is the one that has to ask, whatever the server is.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub enum PermissionSpec {
+    /// Needs `NSLocalNetworkUsageDescription`.
+    LocalNetwork { why: String },
+    ScreenRecording { why: String },
+    Accessibility { why: String },
+    /// Needs `NSAppleEventsUsageDescription` and the apple-events entitlement.
+    Automation {
+        why: String,
+        /// Bundle identifier of the app to control, and its name.
+        target: String,
+        target_name: String,
+    },
+}
+
+impl From<PermissionSpec> for permissions::Request {
+    fn from(spec: PermissionSpec) -> Self {
+        use permissions::{Permission, Request};
+        match spec {
+            PermissionSpec::LocalNetwork { why } => Request::new(Permission::LocalNetwork, why),
+            PermissionSpec::ScreenRecording { why } => {
+                Request::new(Permission::ScreenRecording, why)
+            }
+            PermissionSpec::Accessibility { why } => Request::new(Permission::Accessibility, why),
+            PermissionSpec::Automation {
+                why,
+                target,
+                target_name,
+            } => Request::new(
+                Permission::Automation {
+                    bundle_id: target,
+                    name: target_name,
+                },
+                why,
+            ),
+        }
+    }
 }
 
 /// `[font_helper]` — see font_helper.rs. Both keys are required: the port is
@@ -568,6 +614,30 @@ mod tests {
 
     /// A `[serve]` config needs no command and no `[inject]`, and its paths
     /// resolve against the resource dir the way a bundled command does.
+    #[test]
+    fn permissions_are_read_and_default_to_none() {
+        let base = "[app]\nname = \"x\"\ncommand = \"y\"\nurl = \"z\"\ndefault_port = 1\n";
+        assert!(parse(base).permission.is_empty());
+        let cfg = parse(&format!(
+            "{base}[[permission]]\nkind = \"local-network\"\nwhy = \"a\"\n\
+             [[permission]]\nkind = \"automation\"\nwhy = \"b\"\n\
+             target = \"com.apple.iWork.Keynote\"\ntarget_name = \"Keynote\"\n"
+        ));
+        let got: Vec<permissions::Request> =
+            cfg.permission.into_iter().map(Into::into).collect();
+        assert_eq!(got[0].permission, permissions::Permission::LocalNetwork);
+        assert_eq!(
+            got[1].permission,
+            permissions::Permission::Automation {
+                bundle_id: "com.apple.iWork.Keynote".into(),
+                name: "Keynote".into()
+            }
+        );
+        // A misspelt kind must fail the build's config test, not be skipped.
+        let bad = format!("{base}[[permission]]\nkind = \"lan\"\nwhy = \"a\"\n");
+        assert!(toml::from_str::<LauncherConfig>(&bad).is_err());
+    }
+
     #[test]
     fn static_site_config_needs_no_child() {
         let cfg = parse(

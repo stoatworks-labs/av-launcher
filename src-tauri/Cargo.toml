@@ -25,6 +25,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 diag = { path = "crates/diag" }
+permissions = { path = "crates/permissions" }
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-opener = "2"
 # The failure a start or a dying server produces is logged as well as shown,

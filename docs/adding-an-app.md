@@ -39,6 +39,32 @@ mode = "configfile"                # configfile | env | args
 `{host}` / `{port}` are substituted everywhere; `{config}` is replaced with the
 path to the rendered config file (configfile mode only).
 
+## macOS permissions
+
+macOS gives a server's permissions to the app that started it, so the launcher
+asks on the server's behalf. List what the app cannot work without and it is
+checked every time the launcher starts:
+
+```toml
+[[permission]]
+kind = "local-network"     # local-network | screen-recording | accessibility | automation
+why = "Without it, flock cannot find or control any PLAY device."
+
+[[permission]]
+kind = "automation"
+why = "Without it, slides cannot be exported from Keynote."
+target = "com.apple.iWork.Keynote"
+target_name = "Keynote"
+```
+
+The first launch raises macOS's own prompt. If the permission is refused, later
+launches say so, with a button for System Settings and a "Don't remind me again"
+box. `why` is shown there. `local-network` also needs
+`NSLocalNetworkUsageDescription` in `Info.plist`; `automation` needs
+`NSAppleEventsUsageDescription` and the `com.apple.security.automation.apple-events`
+entitlement, or macOS refuses it without asking. Set `STOATWORKS_SKIP_PERMISSIONS`
+to turn the check off, for a test or a recording.
+
 ## The three injection modes
 
 How does the *chosen* host:port actually reach the server? Different apps expect

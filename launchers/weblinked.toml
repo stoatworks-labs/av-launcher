@@ -45,3 +45,8 @@ dim = "#5a646e"
 accent = "#4da3ff"
 "accent-soft" = "#16283c"
 good = "#35c46a"
+
+# Checked at launch; macOS asks the first time.
+[[permission]]
+kind = "local-network"
+why = "Without it, WebLinked cannot find NDI and OMT sources."

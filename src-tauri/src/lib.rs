@@ -1026,6 +1026,13 @@ pub fn run() {
                 .map(|c| c.app.name.clone())
                 .unwrap_or_else(|_| "Launcher".into());
 
+            // Before the server is started, so a refused permission is not
+            // first met as a device that never answers.
+            if let Ok(c) = &cfg {
+                let wanted: Vec<_> = c.permission.iter().cloned().map(Into::into).collect();
+                permissions::check_at_launch(&wanted);
+            }
+
             // `[font_helper]` listens for as long as the app runs, not only
             // while the site is being served — see font_helper.rs.
             if let Some(spec) = cfg.ok().and_then(|c| c.font_helper) {

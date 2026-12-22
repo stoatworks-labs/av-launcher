@@ -32,3 +32,8 @@ dim = "#6b7080"
 accent = "#6ea8fe"
 "accent-soft" = "#172138"
 good = "#3fae5a"
+
+# Checked at launch; macOS asks the first time.
+[[permission]]
+kind = "local-network"
+why = "Without it, RFutils cannot reach receivers and Workbench on your network."

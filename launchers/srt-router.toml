@@ -33,3 +33,8 @@ dim = "#6b7280"
 accent = "#9fb4ff"
 "accent-soft" = "#1c2333"
 good = "#37835c"
+
+# Checked at launch; macOS asks the first time.
+[[permission]]
+kind = "local-network"
+why = "Without it, SRT Router cannot receive from or send to SRT devices on your network."
